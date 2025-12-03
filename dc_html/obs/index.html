@@ -22,6 +22,7 @@
           </div>
           <div class="col-12 d-flex gap-2">
             <a id="enterBtn" class="btn btn-primary disabled" href="javascript:">进入统计</a>
+            <button id="addStoreBtn" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addStoreModal">新增门店</button>
             <a class="btn btn-outline-secondary" href="./main.html" target="_blank">在新标签打开空白页</a>
           </div>
         </div>
@@ -30,7 +31,39 @@
     </div>
   </div>
 
+  <!-- 新增门店模态框 -->
+  <div class="modal fade" id="addStoreModal" tabindex="-1" aria-labelledby="addStoreModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addStoreModalLabel">新增门店</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addStoreForm">
+            <div class="mb-3">
+              <label for="storeCode" class="form-label">门店代码 <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="storeCode" name="store_code"
+                     placeholder="例如: store001" pattern="[a-zA-Z0-9_]{2,32}" required>
+              <div class="form-text">2-32位，只能包含字母、数字、下划线</div>
+            </div>
+            <div class="mb-3">
+              <label for="storeTitle" class="form-label">门店名称 <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="storeTitle" name="display_title"
+                     placeholder="例如: 北京旗舰店" required>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="button" class="btn btn-primary" id="saveStoreBtn">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     function loadStores(){
       $.get('./api/stores.php', function(res){
@@ -55,10 +88,51 @@
       if(!code){ alert('请选择门店'); return; }
       location.href = './main.html?store_code=' + encodeURIComponent(code);
     }
+    function saveStore(){
+      const form = $('#addStoreForm')[0];
+      if(!form.checkValidity()){
+        form.reportValidity();
+        return;
+      }
+      const storeCode = $('#storeCode').val().trim();
+      const storeTitle = $('#storeTitle').val().trim();
+      if(!storeCode || !storeTitle){
+        alert('请填写完整信息');
+        return;
+      }
+      const saveBtn = $('#saveStoreBtn');
+      saveBtn.prop('disabled', true).text('保存中...');
+      $.ajax({
+        url: './api/store_save.php',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+          store_code: storeCode,
+          display_title: storeTitle
+        }),
+        success: function(res){
+          if(res && res.result === 'ok'){
+            alert('门店保存成功！');
+            $('#addStoreModal').modal('hide');
+            $('#addStoreForm')[0].reset();
+            loadStores();
+          }else{
+            alert('保存失败：' + (res.message || '未知错误'));
+          }
+        },
+        error: function(){
+          alert('保存失败：网络错误');
+        },
+        complete: function(){
+          saveBtn.prop('disabled', false).text('保存');
+        }
+      });
+    }
     $(function(){
       loadStores();
       $('#enterBtn').on('click', gotoMain);
       $('#storeSelect').on('change', function(){ $('#enterBtn').toggleClass('disabled', !this.value); });
+      $('#saveStoreBtn').on('click', saveStore);
     });
   </script>
 </body>
