@@ -55,7 +55,9 @@ try {
     $store_id = (int)$store['id'];
 
     // 现时刻（UTC + 本地）
-    $nowUtc   = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+    $nowDt    = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+    $nowUtc   = $nowDt->format('Y-m-d H:i:s');
+    $nowEpoch = $nowDt->getTimestamp();
     $localTz  = obs_tz_local();
     $localStr = (new DateTimeImmutable('now', $localTz))->format('Y-m-d H:i:s');
 
@@ -68,6 +70,10 @@ try {
     $fields = ['store_id','recorded_at_utc','gender_age_key','action_key'];
     $values = [$store_id, $nowUtc, $gender_age_key, $action_key];
 
+    // recorded_epoch 字段（必填）
+    if (isset($cols['recorded_epoch'])) {
+        $fields[] = 'recorded_epoch'; $values[] = $nowEpoch;
+    }
     if (isset($cols['note'])) {
         $fields[] = 'note'; $values[] = ($note !== '' ? $note : null);
     }

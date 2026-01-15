@@ -6,15 +6,23 @@ declare(strict_types=1);
  * - 切换为 /app/obs 引导
  */
 
-define('OBS_APP_ROOT', realpath(__DIR__ . '/../../../app/obs'));
-require OBS_APP_ROOT . '/bootstrap.php';
-
-function obs_json(): void {
-  header('Content-Type: application/json; charset=utf-8');
-  header('Cache-Control: no-store');
+function _obs_bootstrap_safe(): void {
+    try {
+        define('OBS_APP_ROOT', realpath(__DIR__ . '/../../../app/obs'));
+        require OBS_APP_ROOT . '/bootstrap.php';
+    } catch (Throwable $e) {
+        header('Content-Type: application/json; charset=utf-8', true, 500);
+        echo json_encode([
+            'result'  => 'fail',
+            'code'    => 'bootstrap_error',
+            'message' => $e->getMessage(),
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
 }
-function obs_ok($data=[]): void { echo json_encode(['result'=>'ok','data'=>$data], JSON_UNESCAPED_UNICODE); exit; }
-function obs_fail(string $code, string $message): void { echo json_encode(['result'=>'fail','code'=>$code,'message'=>$message], JSON_UNESCAPED_UNICODE); exit; }
+_obs_bootstrap_safe();
+
+// 读取输入（JSON 或表单）
 function obs_read_input(): array {
   $raw = file_get_contents('php://input') ?: '';
   $ct = $_SERVER['CONTENT_TYPE'] ?? '';
@@ -24,8 +32,6 @@ function obs_read_input(): array {
   }
   return $_REQUEST ?? [];
 }
-
-obs_json();
 $input = obs_read_input();
 $store_code    = trim((string)($input['store_code'] ?? ''));
 $display_title = trim((string)($input['display_title'] ?? ''));
