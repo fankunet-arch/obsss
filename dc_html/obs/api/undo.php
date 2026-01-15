@@ -71,10 +71,10 @@ try {
     if (!$row) obs_fail('nothing_to_undo', 'no record to undo', 404);
 
     $id  = (int)$row['id'];
-    $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
 
-    $upd = $pdo->prepare("UPDATE obs_people_logs SET is_deleted_flag=1, updated_at=:u WHERE id=:id");
-    $upd->execute([':u'=>$now, ':id'=>$id]);
+    // obs_people_logs 表没有 updated_at 字段，只更新 is_deleted_flag
+    $upd = $pdo->prepare("UPDATE obs_people_logs SET is_deleted_flag=1 WHERE id=:id");
+    $upd->execute([':id'=>$id]);
 
     obs_log('undo ' . json_encode(['store'=>$store_code,'id'=>$id], JSON_UNESCAPED_UNICODE));
     obs_ok([

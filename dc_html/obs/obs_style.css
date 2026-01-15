@@ -10,11 +10,15 @@
 .group-card .group-title{ font-weight:600; margin-bottom:.5rem; }
 .btn-enter{ font-size:1.15rem; padding:1.1rem 0; }
 .btn-leave{ font-size:1.15rem; padding:1.1rem 0; border-width:2px; background:transparent; }
-.female-enter{ background:var(--female-enter); border-color:var(--female-enter); }
-.female-leave{ border-color:var(--female-enter); background:var(--female-leave); position:relative; }
+.female-enter{ background:var(--female-enter); border-color:var(--female-enter); color:#333; }
+.female-enter:hover{ background:#f08cb8; border-color:#f08cb8; color:#333; }
+.female-leave{ border-color:var(--female-enter); background:var(--female-leave); position:relative; color:#333; }
+.female-leave:hover{ background:#ffcadd; border-color:#f08cb8; color:#333; }
 .female-leave::after{ content:''; width:.6rem; height:.6rem; background:#dc3545; border-radius:50%; position:absolute; top:.4rem; right:.5rem; }
-.male-enter{ background:var(--male-enter); border-color:var(--male-enter); }
-.male-leave{ border-color:var(--male-enter); background:var(--male-leave); position:relative; }
+.male-enter{ background:var(--male-enter); border-color:var(--male-enter); color:#333; }
+.male-enter:hover{ background:#7eb3ff; border-color:#7eb3ff; color:#333; }
+.male-leave{ border-color:var(--male-enter); background:var(--male-leave); position:relative; color:#333; }
+.male-leave:hover{ background:#c5daff; border-color:#7eb3ff; color:#333; }
 .male-leave::after{ content:''; width:.6rem; height:.6rem; background:#dc3545; border-radius:50%; position:absolute; top:.4rem; right:.5rem; }
 .btn-enter:active, .btn-leave:active{ transform: scale(.98); }
 table.table th, table.table td{ white-space:nowrap; }
